@@ -2,24 +2,19 @@ package main
 
 import (
 	"os"
+	"time"
 
 	"github.com/mdmarufbinsalim/termtype/internal/typing"
+	"github.com/mdmarufbinsalim/termtype/internal/ui"
 )
 
 const (
 	keyCtrlC     = 0x03
+	keyEnter     = '\r' // raw mode sends \r, not \n
 	keyBackspace = 0x7f
 )
 
-// change describes what a key did to the session, so it can be drawn.
-type change int
-
-const (
-	unchanged change = iota
-	erased
-	typedCorrect
-	typedWrong
-)
+const countdownSeconds = 3
 
 // readKeys sends each byte from stdin into keys, and closes it if reading fails.
 func readKeys(keys chan<- byte) {
@@ -33,20 +28,42 @@ func readKeys(keys chan<- byte) {
 	}
 }
 
+// countdown ignores typing until it ends. It returns false if the user quits.
+func countdown(keys <-chan byte) bool {
+	for left := countdownSeconds; left > 0; left-- {
+		ui.ShowCountdown(left)
+
+		second := time.After(time.Second)
+		for waiting := true; waiting; {
+			select {
+			case <-second:
+				waiting = false
+			case key, open := <-keys:
+				if !open || key == keyCtrlC {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
 // handleKey applies a key to the session. It draws nothing.
-func handleKey(session *typing.Session, key byte) change {
+func handleKey(session *typing.Session, key byte) {
 	switch {
 	case key == keyBackspace:
-		if session.Back() {
-			return erased
+		session.Back()
+	case !session.Full():
+		// Once full with mistakes left, only Backspace helps.
+		session.Type(key)
+	}
+}
+
+// waitForExit blocks until Enter or Ctrl+C, so stray typing doesn't close the results.
+func waitForExit(keys <-chan byte) {
+	for key := range keys {
+		if key == keyEnter || key == keyCtrlC {
+			return
 		}
-		return unchanged
-	case session.Full():
-		// At the end with mistakes left: only Backspace helps.
-		return unchanged
-	case session.Type(key):
-		return typedCorrect
-	default:
-		return typedWrong
 	}
 }

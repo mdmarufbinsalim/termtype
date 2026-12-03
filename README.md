@@ -4,10 +4,11 @@ A small typing test that runs in your terminal, written in Go.
 
 ## Features
 
+- Retro green-screen interface with ASCII art
 - Random practice text on each run
 - 3-second countdown before the timer starts
-- Live timer and words per minute (WPM)
-- Correct characters turn green, wrong ones red
+- Live timer, words per minute (WPM), mistakes and progress bar
+- Correct characters light up green, wrong ones are marked red
 - Mistakes must be fixed before the test can finish
 - Final WPM, accuracy, mistake count and time
 
@@ -30,6 +31,7 @@ go run ./cmd/termtype
 |-----------|---------------------|
 | Backspace | Erase one character |
 | Ctrl+C    | Quit                |
+| Enter     | Close the results   |
 
 ## How scores are calculated
 
@@ -41,10 +43,10 @@ go run ./cmd/termtype
 ```
 cmd/termtype/
   main.go          setup and main loop
-  input.go         key reading and handling
-  screen.go        colors and drawing
+  input.go         countdown, key reading and handling
 internal/typing/   session state and scoring
 internal/texts/    practice texts (texts.json)
+internal/ui/       colors, layout, screens and ASCII art
 ```
 
 To add your own practice text, add a line to `internal/texts/texts.json`. The
@@ -52,7 +54,8 @@ file is built into the program, so run or build it again afterwards.
 
 ## Limitations
 
-- ASCII text only, on a single terminal line
+- ASCII text only
+- The terminal needs to be at least 60 columns wide; the logo is hidden if it is too short
 
 ## License
 

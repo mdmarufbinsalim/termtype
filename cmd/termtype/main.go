@@ -8,6 +8,7 @@ import (
 
 	"github.com/mdmarufbinsalim/termtype/internal/texts"
 	"github.com/mdmarufbinsalim/termtype/internal/typing"
+	"github.com/mdmarufbinsalim/termtype/internal/ui"
 	"golang.org/x/term"
 )
 
@@ -28,20 +29,21 @@ func main() {
 	}
 	defer term.Restore(fd, oldState)
 
+	ui.Enter()
+	defer ui.Leave()
+
 	session := typing.Session{Target: text}
-	showText(session.Target)
 
 	// Read keys in the background, so the timer can update while idle.
 	keys := make(chan byte)
 	go readKeys(keys)
 
 	if !countdown(keys) {
-		fmt.Print("\r\n")
 		return
 	}
 
 	session.Start()
-	showStatus(timerText(&session))
+	ui.ShowTyping(&session)
 
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
@@ -49,17 +51,17 @@ func main() {
 	for !session.Done() {
 		select {
 		case <-ticker.C:
-			showStatus(timerText(&session))
+			ui.ShowTyping(&session)
 
 		case key, open := <-keys:
 			if !open || key == keyCtrlC {
-				fmt.Print("\r\n")
 				return
 			}
-			drawChange(&session, handleKey(&session, key))
+			handleKey(&session, key)
+			ui.ShowTyping(&session)
 		}
 	}
 
-	showStatus(timerText(&session))
-	showResults(&session)
+	ui.ShowResults(&session)
+	waitForExit(keys)
 }

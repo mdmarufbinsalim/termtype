@@ -64,6 +64,12 @@ func (s *Session) Done() bool {
 	return s.Full() && s.correct() == len(s.Target)
 }
 
+// Correct reports whether the typed character at position i is right.
+// Call it only for i less than Pos.
+func (s *Session) Correct(i int) bool {
+	return s.results[i]
+}
+
 // correct counts the positions that currently hold the right character.
 func (s *Session) correct() int {
 	n := 0
