@@ -1,0 +1,11 @@
+# Built binary
+/termtype
+
+# Test and coverage output
+*.test
+*.out
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
