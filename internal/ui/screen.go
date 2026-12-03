@@ -68,7 +68,11 @@ func draw(body []line) {
 	frame.WriteString("\x1b[H") // top left; overwriting avoids flicker
 	for _, l := range body {
 		padding := margin + (screenWidth-l.width)/2
-		frame.WriteString("\x1b[2K" + strings.Repeat(" ", padding) + l.content + styleReset + "\r\n")
+		frame.WriteString("\x1b[2K")
+		frame.WriteString(strings.Repeat(" ", padding))
+		frame.WriteString(l.content)
+		frame.WriteString(styleReset)
+		frame.WriteString("\r\n")
 	}
 	frame.WriteString("\x1b[J") // clear anything left below
 	fmt.Print(frame.String())
