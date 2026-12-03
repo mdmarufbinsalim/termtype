@@ -5,7 +5,7 @@ A small typing test that runs in your terminal, written in Go.
 ## Features
 
 - Retro green-screen interface with ASCII art
-- Random practice text on each run
+- Random practice passage of a few sentences on each run, scrolling as you type
 - 3-second countdown before the timer starts
 - Live timer, words per minute (WPM), mistakes and progress bar
 - Correct characters light up green, wrong ones are marked red
@@ -49,13 +49,13 @@ internal/texts/    practice texts (texts.json)
 internal/ui/       colors, layout, screens and ASCII art
 ```
 
-To add your own practice text, add a line to `internal/texts/texts.json`. The
+To add your own practice text, add a string to `internal/texts/texts.json`. The
 file is built into the program, so run or build it again afterwards.
 
 ## Limitations
 
 - ASCII text only
-- The terminal needs to be at least 60 columns wide; the logo is hidden if it is too short
+- The terminal needs to be at least 76 columns wide; the logo is hidden if it is too short
 
 ## License
 

@@ -22,7 +22,7 @@ const (
 )
 
 const (
-	screenWidth = 60
+	screenWidth = 76
 	textWidth   = screenWidth - 6 // inside the frame and its padding
 )
 

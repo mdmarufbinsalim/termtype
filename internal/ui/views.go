@@ -16,6 +16,9 @@ func ShowCountdown(left int) {
 	draw(body)
 }
 
+// visibleLines is how many lines of the text the box shows at once.
+const visibleLines = 5
+
 // ShowTyping draws the stats, the framed text and the progress bar.
 func ShowTyping(session *typing.Session) {
 	stats := fmt.Sprintf("TIME %6.1fs    WPM %3.0f    MISTAKES %3d",
@@ -24,19 +27,46 @@ func ShowTyping(session *typing.Session) {
 	border := plain(styleGreen, "+"+strings.Repeat("-", screenWidth-2)+"+")
 	empty := framed("", 0)
 
+	parts := wrap(session.Target, textWidth)
+	current := lineAt(parts, session.Pos)
+	first, last := window(len(parts), current)
+
 	body := []line{plain(styleAmber, stats), {}, border, empty}
 	start := 0
-	for _, part := range wrap(session.Target, textWidth) {
-		body = append(body, framed(colorText(session, start, len(part)), len(part)))
+	for i, part := range parts {
+		if i >= first && i < last {
+			body = append(body, framed(colorText(session, start, len(part)), len(part)))
+		}
 		start += len(part)
 	}
-	body = append(body, empty, border, line{}, progressBar(session), line{})
+	position := plain(styleDim, fmt.Sprintf("LINE %d OF %d", current+1, len(parts)))
+	body = append(body, empty, border, position, line{}, progressBar(session), line{})
 
 	hint := plain(styleDim, "BACKSPACE fix    CTRL+C quit")
 	if session.Full() && !session.Done() {
 		hint = plain(styleAmber, "FIX THE RED CHARACTERS TO FINISH")
 	}
 	draw(append(body, hint))
+}
+
+// lineAt returns the index of the line holding position pos. The position just
+// past the end belongs to the last line.
+func lineAt(lines []string, pos int) int {
+	end := 0
+	for i, l := range lines {
+		end += len(l)
+		if pos < end {
+			return i
+		}
+	}
+	return len(lines) - 1
+}
+
+// window picks the lines to show, from first up to but not including last. It
+// scrolls to keep one finished line above the current one.
+func window(total, current int) (first, last int) {
+	first = max(0, min(current-1, total-visibleLines))
+	return first, min(total, first+visibleLines)
 }
 
 // framed puts text between the side borders of the box.
@@ -82,7 +112,7 @@ func wrap(text string, width int) []string {
 }
 
 func progressBar(session *typing.Session) line {
-	const size = 40
+	const size = 60
 	done := session.Pos * size / len(session.Target)
 	bar := "[" + strings.Repeat("#", done) + strings.Repeat(".", size-done) + "]"
 	return plain(styleGreen, fmt.Sprintf("%s %3d%%", bar, session.Pos*100/len(session.Target)))
