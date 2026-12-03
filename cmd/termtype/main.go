@@ -38,7 +38,9 @@ func main() {
 	// The status line goes above the text, and the cursor waits on the text.
 	fmt.Print("\r\n" + session.Target + "\r")
 
-	keys := readKeys()
+	// Read keys in the background, so the timer can update while idle.
+	keys := make(chan byte)
+	go readKeys(keys)
 
 	if !countdown(keys) {
 		fmt.Print("\r\n")
@@ -71,20 +73,16 @@ func main() {
 		session.WPM(), session.Accuracy(), session.Mistakes, session.Elapsed().Seconds())
 }
 
-// readKeys reads stdin in the background, so the timer can update while idle.
-func readKeys() <-chan byte {
-	keys := make(chan byte)
-	go func() {
-		defer close(keys)
-		buffer := make([]byte, 1)
-		for {
-			if _, err := os.Stdin.Read(buffer); err != nil {
-				return
-			}
-			keys <- buffer[0]
+// readKeys sends each byte from stdin into keys, and closes it if reading fails.
+func readKeys(keys chan<- byte) {
+	defer close(keys)
+	buffer := make([]byte, 1)
+	for {
+		if _, err := os.Stdin.Read(buffer); err != nil {
+			return
 		}
-	}()
-	return keys
+		keys <- buffer[0]
+	}
 }
 
 // countdown ignores typing until it ends. It returns false if the user quits.
