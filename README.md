@@ -5,6 +5,7 @@ A small typing test that runs in your terminal, written in Go.
 ## Features
 
 - Retro green-screen interface with ASCII art
+- Start menu for single player or multiplayer (multiplayer is coming soon)
 - Random practice passage of a few sentences on each run, scrolling as you type
 - 3-second countdown before the timer starts
 - Live timer, words per minute (WPM), mistakes and progress bar
@@ -29,9 +30,10 @@ go run ./cmd/termtype
 
 | Key       | Action              |
 |-----------|---------------------|
+| Up / Down | Choose a mode       |
 | Backspace | Erase one character |
 | Ctrl+C    | Quit                |
-| Enter     | Close the results   |
+| Enter     | Select, or close    |
 
 ## How scores are calculated
 
@@ -43,6 +45,7 @@ go run ./cmd/termtype
 ```
 cmd/termtype/
   main.go          setup and main loop
+  menu.go          mode selection
   input.go         countdown, key reading and handling
 internal/typing/   session state and scoring
 internal/texts/    practice texts (texts.json)

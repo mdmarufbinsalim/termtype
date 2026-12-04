@@ -11,6 +11,7 @@ import (
 const (
 	keyCtrlC     = 0x03
 	keyEnter     = '\r' // raw mode sends \r, not \n
+	keyEscape    = 0x1b
 	keyBackspace = 0x7f
 )
 
@@ -59,7 +60,7 @@ func handleKey(session *typing.Session, key byte) {
 	}
 }
 
-// waitForExit blocks until Enter or Ctrl+C, so stray typing doesn't close the results.
+// waitForExit blocks until Enter or Ctrl+C, so stray typing doesn't close the screen.
 func waitForExit(keys <-chan byte) {
 	for key := range keys {
 		if key == keyEnter || key == keyCtrlC {

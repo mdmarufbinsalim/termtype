@@ -32,11 +32,21 @@ func main() {
 	ui.Enter()
 	defer ui.Leave()
 
-	session := typing.Session{Target: text}
-
 	// Read keys in the background, so the timer can update while idle.
 	keys := make(chan byte)
 	go readKeys(keys)
+
+	selected, ok := chooseMode(keys)
+	if !ok {
+		return
+	}
+	if selected == multiPlayer {
+		ui.ShowComingSoon()
+		waitForExit(keys)
+		return
+	}
+
+	session := typing.Session{Target: text}
 
 	if !countdown(keys) {
 		return
