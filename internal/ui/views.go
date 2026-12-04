@@ -16,6 +16,31 @@ func ShowCountdown(left int) {
 	draw(body)
 }
 
+// ShowMenu draws the start menu with one option highlighted.
+func ShowMenu(options []string, selected int) {
+	body := []line{plain(styleGreen, "SELECT MODE"), {}}
+	for i, option := range options {
+		// Padding to one width keeps the options aligned.
+		label := fmt.Sprintf("   %-15s", option)
+		style := styleDim
+		if i == selected {
+			label = fmt.Sprintf(" > %-15s", option)
+			style = styleCursor
+		}
+		body = append(body, plain(style, label), line{})
+	}
+	draw(append(body, plain(styleDim, "UP/DOWN choose    ENTER start    CTRL+C quit")))
+}
+
+// ShowComingSoon draws the placeholder for multiplayer.
+func ShowComingSoon() {
+	draw([]line{
+		plain(styleAmber, "MULTIPLAYER IS COMING SOON"),
+		{},
+		plain(styleDim, "PRESS ENTER TO EXIT"),
+	})
+}
+
 // visibleLines is how many lines of the text the box shows at once.
 const visibleLines = 5
 
