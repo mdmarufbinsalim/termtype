@@ -49,7 +49,13 @@ cmd/termtype/
   input.go         countdown, key reading and handling
 internal/typing/   session state and scoring
 internal/texts/    practice texts (texts.json)
-internal/ui/       colors, layout, screens and ASCII art
+internal/ui/
+  screen.go        writes a view to the terminal
+  styles.go        colors and sizes
+  components.go    reusable pieces: logo, menu, progress bar
+  textbox.go       the scrolling text box
+  view_*.go        one file per screen
+  font.go          block letters for the ASCII art
 ```
 
 To add your own practice text, add a string to `internal/texts/texts.json`. The
