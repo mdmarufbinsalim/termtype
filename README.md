@@ -20,7 +20,10 @@ accounts, no website, no server to set up.
 - **WPM, accuracy and mistakes** for every run
 - **Retro look** with ASCII art, in an ordinary terminal
 
-## Quick start
+## Installation
+
+No Go is needed on Linux or Windows. Download, unpack and run. Make the terminal
+window at least 76 columns wide.
 
 ### Linux, without Go
 
