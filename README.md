@@ -9,17 +9,6 @@ accounts, no website, no server to set up.
 ![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-![A three-player race in progress](docs/part2/2-race.png)
-
-## Highlights
-
-- **Multiplayer racing** for up to 8 players, with a live track
-- **Join by code**: the host shares something like `PXEU-4Y37-WC2C-Q`
-- **Single player** practice with random passages
-- **Live feedback**: correct, wrong and current word at a glance
-- **WPM, accuracy and mistakes** for every run
-- **Retro look** with ASCII art, in an ordinary terminal
-
 ## Installation
 
 No Go is needed on Linux or Windows. Download, unpack and run. Make the terminal
@@ -74,6 +63,19 @@ git clone https://github.com/mdmarufbinsalim/termtype.git
 cd termtype
 go run ./cmd/termtype
 ```
+
+## What it looks like
+
+![A three-player race in progress](docs/part2/2-race.png)
+
+## Highlights
+
+- **Multiplayer racing** for up to 8 players, with a live track
+- **Join by code**: the host shares something like `PXEU-4Y37-WC2C-Q`
+- **Single player** practice with random passages
+- **Live feedback**: correct, wrong and current word at a glance
+- **WPM, accuracy and mistakes** for every run
+- **Retro look** with ASCII art, in an ordinary terminal
 
 ## Race your friends
 
