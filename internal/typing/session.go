@@ -70,6 +70,17 @@ func (s *Session) Correct(i int) bool {
 	return s.results[i]
 }
 
+// Progress is how many characters are right from the start of the text, up to
+// the first mistake that is still there.
+func (s *Session) Progress() int {
+	for i, ok := range s.results {
+		if !ok {
+			return i
+		}
+	}
+	return len(s.results)
+}
+
 // correct counts the positions that currently hold the right character.
 func (s *Session) correct() int {
 	n := 0

@@ -9,14 +9,14 @@ const (
 	multiPlayer
 )
 
-// menuOptions are the labels, in the same order as the mode constants.
-var menuOptions = []string{"SINGLE PLAYER", "MULTIPLAYER"}
+// modeOptions are the labels, in the same order as the mode constants.
+var modeOptions = []string{"SINGLE PLAYER", "MULTIPLAYER"}
 
-// chooseMode lets the user pick with the arrow keys and Enter. It returns false
-// if the user quits.
-func chooseMode(keys <-chan byte) (mode, bool) {
+// chooseOption shows a menu and lets the user pick with the arrow keys and
+// Enter. It returns the index picked, or false if the user quits.
+func chooseOption(keys <-chan byte, title string, options []string) (int, bool) {
 	selected := 0
-	ui.ShowMenu(menuOptions, selected)
+	ui.ShowMenu(title, options, selected)
 
 	// An arrow key arrives as three bytes: Escape, '[' or 'O', then 'A' for
 	// up or 'B' for down. Remember the previous two to recognize it.
@@ -29,15 +29,15 @@ func chooseMode(keys <-chan byte) (mode, bool) {
 		case key == keyCtrlC:
 			return 0, false
 		case key == keyEnter:
-			return mode(selected), true
+			return selected, true
 		case arrow && key == 'A':
 			selected = max(0, selected-1)
 		case arrow && key == 'B':
-			selected = min(len(menuOptions)-1, selected+1)
+			selected = min(len(options)-1, selected+1)
 		}
 
 		first, second = second, key
-		ui.ShowMenu(menuOptions, selected)
+		ui.ShowMenu(title, options, selected)
 	}
 	return 0, false
 }

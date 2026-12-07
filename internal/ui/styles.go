@@ -9,6 +9,7 @@ const (
 	styleAmber  = "\x1b[0;1;93m"
 	styleWrong  = "\x1b[0;1;97;41m" // white on red, so wrong spaces show too
 	styleCursor = "\x1b[0;1;30;102m"
+	styleWord   = "\x1b[0;4;92m" // underlined: the word being typed
 )
 
 const (

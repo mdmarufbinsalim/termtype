@@ -36,13 +36,12 @@ func main() {
 	keys := make(chan byte)
 	go readKeys(keys)
 
-	selected, ok := chooseMode(keys)
+	selected, ok := chooseOption(keys, "SELECT MODE", modeOptions)
 	if !ok {
 		return
 	}
-	if selected == multiPlayer {
-		ui.ShowComingSoon()
-		waitForExit(keys)
+	if mode(selected) == multiPlayer {
+		runMultiplayer(keys)
 		return
 	}
 

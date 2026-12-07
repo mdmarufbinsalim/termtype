@@ -50,6 +50,8 @@ func framed(content string, width int) line {
 
 // colorText styles length characters of the target, beginning at start.
 func colorText(session *typing.Session, start, length int) string {
+	wordStart, wordEnd := currentWord(session.Target, session.Pos)
+
 	var out strings.Builder
 	for i := start; i < start+length; i++ {
 		style := styleDim
@@ -60,11 +62,23 @@ func colorText(session *typing.Session, start, length int) string {
 			style = styleBright
 		case i < session.Pos:
 			style = styleWrong
+		case i >= wordStart && i < wordEnd:
+			style = styleWord
 		}
 		out.WriteString(style)
 		out.WriteByte(session.Target[i])
 	}
 	return out.String()
+}
+
+// currentWord returns the bounds of the word containing position pos.
+func currentWord(text string, pos int) (start, end int) {
+	pos = min(pos, len(text))
+	start = strings.LastIndexByte(text[:pos], ' ') + 1
+	if length := strings.IndexByte(text[pos:], ' '); length >= 0 {
+		return start, pos + length
+	}
+	return start, len(text)
 }
 
 // wrap splits text into lines of at most width characters, breaking after
