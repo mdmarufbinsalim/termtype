@@ -20,6 +20,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	restoreConsole, err := enableColors()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "this console cannot show colors:", err)
+		os.Exit(1)
+	}
+	defer restoreConsole()
+
 	fd := int(os.Stdin.Fd())
 
 	oldState, err := term.MakeRaw(fd)

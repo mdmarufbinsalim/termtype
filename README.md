@@ -36,6 +36,22 @@ On 64-bit ARM, such as a Raspberry Pi with a 64-bit system, use `arm64` in place
 of `amd64`. Checksums are on the
 [releases page](https://github.com/mdmarufbinsalim/termtype/releases/latest).
 
+### Windows, without Go
+
+*Not tested on a real Windows machine yet. Reports are welcome.*
+
+In PowerShell, on 64-bit Windows 10 or 11:
+
+```powershell
+curl.exe -LO https://github.com/mdmarufbinsalim/termtype/releases/latest/download/termtype-windows-amd64.zip
+Expand-Archive termtype-windows-amd64.zip -DestinationPath termtype
+.\termtype\termtype.exe
+```
+
+Windows Terminal is recommended. The program is not code-signed, so Windows may
+warn you before running it. To create a race you need the OpenSSH Client, which
+you can check with `ssh -V`; joining one does not need it.
+
 ### With Go
 
 With Go 1.26 or newer:
@@ -101,7 +117,7 @@ fonts and colors may differ slightly in your terminal.*
 | For         | You need                                            |
 |-------------|-----------------------------------------------------|
 | Terminal    | ANSI escape codes, at least 76 columns wide         |
-| System      | Developed and tested on Linux                       |
+| System      | Linux; Windows builds are not yet tested            |
 | Building    | Go 1.26 or newer (not needed for the release binary) |
 | Multiplayer | Internet access; the host also needs `ssh`          |
 
@@ -149,6 +165,7 @@ cmd/termtype/
   multiplayer.go   create and join
   race.go          lobby, countdown, race and standings
   input.go         countdown, key reading and handling
+  console_*.go     color support on each system
 internal/network/  server, client, join codes and the tunnel
 internal/typing/   typing rules and scoring
 internal/texts/    practice texts (texts.json)
@@ -178,7 +195,7 @@ Good places to start:
 - More practice passages in `internal/texts/texts.json` (rebuild after editing,
   because they are built into the program)
 - "Race again" without creating a new session
-- Trying it on macOS and Windows, and reporting what happens
+- Trying it on Windows and macOS, and reporting what happens
 
 ## License
 

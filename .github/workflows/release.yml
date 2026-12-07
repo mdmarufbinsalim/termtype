@@ -1,4 +1,4 @@
-# Builds Linux binaries on every push to master and publishes them as the
+# Builds Linux and Windows binaries on every push to master and publishes them as the
 # "latest" release, replacing the previous one.
 name: release
 
@@ -30,6 +30,7 @@ jobs:
         run: |
           test -z "$(gofmt -l .)"
           go vet ./...
+          GOOS=windows go vet ./... # also check the Windows-only files
           go test ./...
 
       - name: Build
@@ -41,7 +42,10 @@ jobs:
               go build -trimpath -ldflags="-s -w" -o termtype ./cmd/termtype
             tar -czf "dist/termtype-linux-$arch.tar.gz" termtype LICENSE
           done
-          (cd dist && sha256sum *.tar.gz > checksums.txt)
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+            go build -trimpath -ldflags="-s -w" -o termtype.exe ./cmd/termtype
+          zip -q dist/termtype-windows-amd64.zip termtype.exe LICENSE
+          (cd dist && sha256sum *.tar.gz *.zip > checksums.txt)
 
       - name: Publish
         env:
@@ -51,5 +55,5 @@ jobs:
           gh release create latest dist/* \
             --target "$GITHUB_SHA" \
             --title "Latest build" \
-            --notes "Linux binaries built from commit $GITHUB_SHA." \
+            --notes "Linux and Windows binaries built from commit $GITHUB_SHA." \
             --latest
