@@ -1,0 +1,55 @@
+# Builds Linux binaries on every push to master and publishes them as the
+# "latest" release, replacing the previous one.
+name: release
+
+on:
+  push:
+    branches: [master]
+    # Documentation changes do not need a new build.
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  workflow_dispatch: # allows starting it by hand
+
+permissions:
+  contents: write # needed to create releases
+
+# One release at a time, so two quick pushes cannot interfere.
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Check
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
+
+      - name: Build
+        run: |
+          mkdir dist
+          for arch in amd64 arm64; do
+            # CGO_ENABLED=0 gives a binary that needs no system libraries.
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
+              go build -trimpath -ldflags="-s -w" -o termtype ./cmd/termtype
+            tar -czf "dist/termtype-linux-$arch.tar.gz" termtype LICENSE
+          done
+          (cd dist && sha256sum *.tar.gz > checksums.txt)
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Latest build" \
+            --notes "Linux binaries built from commit $GITHUB_SHA." \
+            --latest

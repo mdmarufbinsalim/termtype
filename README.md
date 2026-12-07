@@ -22,6 +22,22 @@ accounts, no website, no server to set up.
 
 ## Quick start
 
+### Linux, without Go
+
+For 64-bit Intel or AMD:
+
+```bash
+curl -LO https://github.com/mdmarufbinsalim/termtype/releases/latest/download/termtype-linux-amd64.tar.gz
+tar -xzf termtype-linux-amd64.tar.gz
+./termtype
+```
+
+On 64-bit ARM, such as a Raspberry Pi with a 64-bit system, use `arm64` in place
+of `amd64`. Checksums are on the
+[releases page](https://github.com/mdmarufbinsalim/termtype/releases/latest).
+
+### With Go
+
 With Go 1.26 or newer:
 
 ```bash
@@ -86,7 +102,7 @@ fonts and colors may differ slightly in your terminal.*
 |-------------|-----------------------------------------------------|
 | Terminal    | ANSI escape codes, at least 76 columns wide         |
 | System      | Developed and tested on Linux                       |
-| Building    | Go 1.26 or newer                                    |
+| Building    | Go 1.26 or newer (not needed for the release binary) |
 | Multiplayer | Internet access; the host also needs `ssh`          |
 
 ## How multiplayer works
